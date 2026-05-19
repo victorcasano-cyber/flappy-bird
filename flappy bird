@@ -1,0 +1,94 @@
+import pygame
+from PIL import Image
+from random import randint
+
+class flappy:
+    def __init__(self):
+
+        super().__init__()
+        self.frames = split_image("flappy.gif", (100, 100))
+        self.index = 0
+        self.surface = self.frames[self.index]
+        self.rect = self.surface.get_rect(center=(400, 300))
+        self.rect = self.rect.inflate(0, -20)
+        self.gravity = 0
+    def player_input(self):
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_SPACE]:
+            self.gravity = -18
+    def gravity(self):
+        self.gravity += 1
+        self.rect.y += self.gravity
+        if self.rect.bottom >= 600:
+            self.rect.bottom = 600
+            self.gravity = 0
+        if self.rect.top <= 0:
+            self.rect.top = 0
+    def update(self):
+        self.index += 0.2
+        if self.index >= len(self.frames):
+            self.index = 0
+        self.surface = self.frames[int(self.index)]
+        self.player_input()
+        self.gravity()
+class buis:
+    def __init__(self):
+        super().__init__()
+        y = randint(200, 100)
+        self.surface = pygame.image.load("buis.png").convert_alpha()
+        self.rect = self.surface.get_rect(midbottom=(600, y))
+
+        self.surface_top = pygame.transform.flip(self.surface, False, True)
+        self.rect_top = self.surface_top.get_rect(midtop=(600, y - 150))
+    
+    def update(self):
+        self.rect.x -= 5
+        if self.rect.x < -100:
+            self.kill()
+
+def split_image(gif_path, grote):
+
+    gif = Image.open(gif_path)
+    frames = []
+    for frame_index in range(gif.n_frames):
+        
+        gif.seek(frame_index)
+        
+        frame_geschaald = gif.resize(grote, Image.Resampling.LANCZOS)
+        frame = frame_geschaald.convert("RGBA")
+        
+        pygame_surface = pygame.image.fromstring(frame.tobytes(), frame.size, "RGBA")
+        frames.append(pygame_surface.convert_alpha())
+    return frames
+
+pygame.init()
+display = pygame.display.set_mode((800, 600))
+pygame.display.set_caption("Flappy Bird")
+clock = pygame.time.Clock()
+fps = 60
+
+
+
+
+
+while True:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            quit()
+       
+    display.fill((0, 255, 0))
+    
+    flappy.draw(display)
+    flappy.update()
+    
+    buis.draw(display)
+    buis.update()
+   
+
+    
+
+
+
+    clock.tick(fps)
+    pygame.display.update()
